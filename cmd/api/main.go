@@ -1,7 +1,16 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/NavaneethaPrasad/movie-explorer-backend/internal/config"
+)
 
 func main() {
-	fmt.Println("Movie Explorer Backend")
+
+	config.LoadConfig()
+
+	config.ConnectDatabase()
+
+	fmt.Println("Movie Explorer Backend Started")
 }

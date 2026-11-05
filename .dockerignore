@@ -1,0 +1,12 @@
+.git
+.gitignore
+
+.env
+
+.vscode
+
+tmp
+dist
+bin
+
+README.md

@@ -1,9 +1,11 @@
 package main
 
 import (
-	"fmt"
+	"log"
 
 	"github.com/NavaneethaPrasad/movie-explorer-backend/internal/config"
+	"github.com/NavaneethaPrasad/movie-explorer-backend/internal/routes"
+	"github.com/spf13/viper"
 )
 
 func main() {
@@ -12,5 +14,13 @@ func main() {
 
 	config.ConnectDatabase()
 
-	fmt.Println("Movie Explorer Backend Started")
+	config.RunMigrations()
+
+	router := routes.SetupRouter()
+
+	log.Printf("Server running on port %s", viper.GetString("APP_PORT"))
+
+	if err := router.Run(":" + viper.GetString("APP_PORT")); err != nil {
+		log.Fatal(err)
+	}
 }

@@ -2,14 +2,18 @@ package config
 
 import (
 	"log"
-
+	"strings"
 	"github.com/spf13/viper"
 )
 
 func LoadConfig() {
-	viper.SetConfigFile(".env")
+	viper.AddConfigPath(".")
+	viper.SetConfigName(".env")
+	viper.SetConfigType("env")
+	viper.AutomaticEnv()
+	viper.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 
 	if err := viper.ReadInConfig(); err != nil {
-		log.Fatalf("Error loading .env file: %v", err)
+		log.Println(".env file not found, using environment variables")
 	}
 }

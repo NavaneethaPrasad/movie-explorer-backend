@@ -10,6 +10,7 @@ func SetupRouter() *gin.Engine {
 	router := gin.Default()
 
 	authHandler := handlers.NewAuthHandler()
+	movieHandler := handlers.NewMovieHandler()
 	
 	router.GET(
 		"/health",
@@ -24,11 +25,24 @@ func SetupRouter() *gin.Engine {
 	)
 
 	router.GET(
-	"/admin",
-	middleware.AuthMiddleware(),
-	middleware.RequireRole("ADMIN"),
-	handlers.AdminDashboard,
-)
+		"/admin",
+		middleware.AuthMiddleware(),
+		middleware.RequireRole("ADMIN"),
+		handlers.AdminDashboard,
+	)
+
+	router.POST(
+		"/movies",
+		middleware.AuthMiddleware(),
+		middleware.RequireRole("ADMIN"),
+		movieHandler.CreateMovie,
+	)
+
+	router.GET(
+		"/movies",
+		middleware.AuthMiddleware(),
+		movieHandler.GetMovies,
+	)
 
 	auth := router.Group("/auth")
 	{
@@ -36,5 +50,25 @@ func SetupRouter() *gin.Engine {
 		auth.POST("/login", authHandler.Login)
 	}
 
+	router.GET(
+		"/movies/:id",
+		middleware.AuthMiddleware(),
+		movieHandler.GetMovieByID,
+	)
+
+	router.PUT(
+		"/movies/:id",
+		middleware.AuthMiddleware(),
+		middleware.RequireRole("ADMIN"),
+		movieHandler.UpdateMovie,
+	)
+
+
+	router.DELETE(
+		"/movies/:id",
+		middleware.AuthMiddleware(),
+		middleware.RequireRole("ADMIN"),
+		movieHandler.DeleteMovie,
+	)
 	return router
 }

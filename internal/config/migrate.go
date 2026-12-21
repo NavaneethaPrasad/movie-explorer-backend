@@ -9,6 +9,9 @@ import (
 func RunMigrations() {
 	err := DB.AutoMigrate(
 		&models.User{},
+		&models.Movie{},
+		&models.Genre{},
+		&models.Person{},
 	)
 
 	if err != nil {

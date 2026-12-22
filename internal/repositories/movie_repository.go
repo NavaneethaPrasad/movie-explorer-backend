@@ -45,6 +45,21 @@ func (r *MovieRepository) GetAll(
 
 	return movies, total, nil
 }
+
+func (r *MovieRepository) GetByID(id string) (*models.Movie, error) {
+	var movie models.Movie
+
+	err := config.DB.
+		Where("id = ?", id).
+		First(&movie).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return &movie, nil
+}
+
 func (r *MovieRepository) Update(movie *models.Movie) error {
 	return config.DB.Save(movie).Error
 }

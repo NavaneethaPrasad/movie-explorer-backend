@@ -85,7 +85,7 @@ func (h *MovieHandler) GetMovieByID(c *gin.Context) {
 
 	id := c.Param("id")
 
-	movie, err := h.movieService.GetByID(id)
+	movie, err := h.movieService.GetMovieDetails(id)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{
 			"success": false,

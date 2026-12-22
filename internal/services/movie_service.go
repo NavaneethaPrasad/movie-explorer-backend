@@ -10,11 +10,15 @@ import (
 
 type MovieService struct {
 	movieRepo *repositories.MovieRepository
+	movieGenreRepo  *repositories.MovieGenreRepository
+	moviePersonRepo *repositories.MoviePersonRepository
 }
 
 func NewMovieService() *MovieService {
 	return &MovieService{
 		movieRepo: repositories.NewMovieRepository(),
+		movieGenreRepo:  repositories.NewMovieGenreRepository(),
+		moviePersonRepo: repositories.NewMoviePersonRepository(),
 	}
 }
 
@@ -90,4 +94,53 @@ func (s *MovieService) Delete(id string) error {
 	}
 
 	return s.movieRepo.Delete(movie)
+}
+
+func (s *MovieService) GetMovieDetails(id string) (*dto.MovieDetailsResponse, error) {
+
+	movie, err := s.movieRepo.GetByID(id)
+	if err != nil {
+		return nil, err
+	}
+
+	genres, err := s.movieGenreRepo.GetGenresByMovieID(id)
+	if err != nil {
+		return nil, err
+	}
+
+	people, err := s.moviePersonRepo.GetPeopleByMovieID(id)
+	if err != nil {
+		return nil, err
+	}
+
+	response := &dto.MovieDetailsResponse{
+		ID:            movie.ID.String(),
+		Title:         movie.Title,
+		OriginalTitle: movie.OriginalTitle,
+		Overview:      movie.Overview,
+		ReleaseDate:   movie.ReleaseDate.Format("2006-01-02"),
+		Runtime:       movie.Runtime,
+		PosterURL:     movie.PosterURL,
+		BackdropURL:   movie.BackdropURL,
+
+		Genres: []dto.GenreResponse{},
+		People: []dto.PersonResponse{},
+	}
+
+	for _, genre := range genres {
+		response.Genres = append(response.Genres, dto.GenreResponse{
+			ID:   genre.ID.String(),
+			Name: genre.Name,
+		})
+	}
+
+	for _, person := range people {
+		response.People = append(response.People, dto.PersonResponse{
+			ID:   person.ID,
+			Name: person.Name,
+			Role: person.Role,
+		})
+	}
+
+	return response, nil
 }

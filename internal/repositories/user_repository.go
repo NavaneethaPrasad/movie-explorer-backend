@@ -42,17 +42,3 @@ func (r *UserRepository) GetByID(id string) (*models.User, error) {
 
 	return &user, nil
 }
-
-func (r *MovieRepository) GetByID(id string) (*models.Movie, error) {
-	var movie models.Movie
-
-	err := config.DB.
-		Where("id = ?", id).
-		First(&movie).Error
-
-	if err != nil {
-		return nil, err
-	}
-
-	return &movie, nil
-}

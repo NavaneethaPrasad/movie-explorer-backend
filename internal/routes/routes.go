@@ -15,6 +15,7 @@ func SetupRouter() *gin.Engine {
 	personHandler := handlers.NewPersonHandler()
 	movieGenreHandler := handlers.NewMovieGenreHandler()
 	moviePersonHandler := handlers.NewMoviePersonHandler()
+	userHandler := handlers.NewUserHandler()
 
 	router.GET(
 		"/health",
@@ -28,13 +29,6 @@ func SetupRouter() *gin.Engine {
 		authHandler.GetProfile,
 	)
 
-	router.GET(
-		"/admin",
-		middleware.AuthMiddleware(),
-		middleware.RequireRole("ADMIN"),
-		handlers.AdminDashboard,
-	)
-
 	auth := router.Group("/auth")
 	{
 		auth.POST("/register", authHandler.Register)
@@ -44,16 +38,13 @@ func SetupRouter() *gin.Engine {
 	movies := router.Group("/movies")
 	movies.Use(middleware.AuthMiddleware())
 	{
-		// Anyone logged in
 		movies.GET("", movieHandler.GetMovies)
 		movies.GET("/:id", movieHandler.GetMovieByID)
 
-		// Admin only
 		movies.POST("", middleware.RequireRole("ADMIN"), movieHandler.CreateMovie)
 		movies.PUT("/:id", middleware.RequireRole("ADMIN"), movieHandler.UpdateMovie)
 		movies.DELETE("/:id", middleware.RequireRole("ADMIN"), movieHandler.DeleteMovie)
 
-		// Assign genres to a movie
 		movies.POST("/:id/genres",
 			middleware.RequireRole("ADMIN"),
 			movieGenreHandler.AssignGenres,
@@ -84,5 +75,19 @@ func SetupRouter() *gin.Engine {
 		people.PUT("/:id", middleware.RequireRole("ADMIN"), personHandler.UpdatePerson)
 		people.DELETE("/:id", middleware.RequireRole("ADMIN"), personHandler.DeletePerson)
 	}
-	return router
+
+	admin := router.Group("/admin")
+	admin.Use(
+		middleware.AuthMiddleware(),
+		middleware.RequireRole("ADMIN"),
+	)
+	{
+		admin.GET("", handlers.AdminDashboard)
+
+		admin.GET("/users", userHandler.GetUsers)
+		admin.GET("/users/:id", userHandler.GetUser)
+		admin.PATCH("/users/:id/role", userHandler.UpdateRole)
+		admin.DELETE("/users/:id", userHandler.DeleteUser)
+	}
+		return router
 }

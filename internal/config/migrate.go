@@ -15,6 +15,7 @@ func RunMigrations() {
 		&models.Role{},
 		&models.MovieGenre{},
 		&models.MoviePerson{},
+		&models.Review{},
 	)
 
 	if err != nil {

@@ -42,3 +42,25 @@ func (r *UserRepository) GetByID(id string) (*models.User, error) {
 
 	return &user, nil
 }
+
+func (r *UserRepository) GetAll() ([]models.User, error) {
+	var users []models.User
+
+	err := config.DB.
+		Order("created_at DESC").
+		Find(&users).Error
+
+	if err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}
+
+func (r *UserRepository) Update(user *models.User) error {
+	return config.DB.Save(user).Error
+}
+
+func (r *UserRepository) Delete(user *models.User) error {
+	return config.DB.Delete(user).Error
+}
